@@ -217,6 +217,9 @@ private class AppDelegate : NSObject(), NSApplicationDelegateProtocol {
         if (!hasVisibleWindows) showMainWindow()
         return true
     }
+
+    /** A hearing test still open turned the volume up: put it back, as Linux does when its window loop ends. */
+    override fun applicationWillTerminate(notification: NSNotification) = MacSystemVolume.end()
 }
 
 /** The menu bar's application menu, which macOS shows for every program: here only Quit (Cmd-Q) and Hide (Cmd-H). */

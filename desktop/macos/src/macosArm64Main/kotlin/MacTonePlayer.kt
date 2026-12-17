@@ -31,11 +31,29 @@ internal class MacTonePlayer(
 
     override val canSetLevel: Boolean get() = MacSystemVolume.canSet
 
-    override fun begin() = MacSystemVolume.begin()
+    /**
+     * True once another program started to play during a test: the volume is back where it was and the rest of the test is
+     * silent, since its levels would mean nothing and the other sound must not play at the top volume. The main thread's.
+     */
+    private var interrupted = false
+
+    override fun begin() {
+        interrupted = false
+        MacSystemVolume.begin()
+        MacSystemVolume.watchOtherSound {
+            // The volume first: that is what makes the other sound too loud.
+            MacSystemVolume.end()
+            interrupted = true
+            generation.incrementAndGet()
+            silence()
+        }
+    }
 
     override fun end() {
         stop()
+        MacSystemVolume.watchOtherSound(null)
         MacSystemVolume.end()
+        interrupted = false
     }
 
     override fun stop() {
@@ -49,7 +67,7 @@ internal class MacTonePlayer(
         scope.launch {
             val wav = toneWav(hz, levelDb, seconds, side)
             runOnUi {
-                if (generation.value != mine) return@runOnUi
+                if (generation.value != mine || interrupted) return@runOnUi
                 silence()
                 val tone = AVAudioPlayer(data = wav.toNSData(), error = null)
                 tone.numberOfLoops = if (loop) -1 else 0

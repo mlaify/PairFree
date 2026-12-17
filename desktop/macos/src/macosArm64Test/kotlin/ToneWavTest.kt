@@ -35,13 +35,26 @@ class ToneWavTest {
 
     @Test
     fun theLevelIsDecibelsBelowFullScale() {
-        // 20 dB down is a tenth of full scale; 0 dB reaches it without wrapping round.
-        val quiet = toneWav(1000f, -20f, 1, TonePlayer.BOTH)
-        val peak = (0 until frames).maxOf { abs(quiet.left(it)) }
-        assertTrue(peak in 3270..3277, "peak $peak")
-        val full = toneWav(1000f, 0f, 1, TonePlayer.BOTH)
-        assertTrue((0 until frames).maxOf { abs(full.left(it)) } in 32700..32767)
+        // 20 dB down is a tenth of full scale, 40 dB a hundredth.
+        assertTrue(peak(toneWav(1000f, -20f, 1, TonePlayer.BOTH)) in 3270..3277)
+        assertTrue(peak(toneWav(1000f, -40f, 1, TonePlayer.BOTH)) in 325..328)
     }
+
+    @Test
+    fun noToneIsLouderThanTheLimit() {
+        // The tests run at the top system volume: a table that asked for full scale, or more, or no number, gets the limit.
+        val limit = peak(toneWav(1000f, TONE_MAX_DB, 1, TonePlayer.BOTH))
+        assertTrue(limit in 3270..3277, "limit $limit")
+        for (asked in listOf(-19.9f, -6f, 0f, 20f, 43f, Float.POSITIVE_INFINITY, Float.NaN)) {
+            assertEquals(limit, peak(toneWav(1000f, asked, 1, TonePlayer.BOTH)), "asked $asked")
+            assertEquals(limit, peak(toneWav(1000f, asked, 1, TonePlayer.LEFT)), "asked $asked, left")
+        }
+        // The seal check's loudest tone is under it, so it plays as asked.
+        assertTrue(peak(toneWav(75f, -24f, 1, TonePlayer.BOTH)) in 2060..2070)
+        assertEquals(0, peak(toneWav(1000f, Float.NEGATIVE_INFINITY, 1, TonePlayer.BOTH)))
+    }
+
+    private fun peak(wav: ByteArray) = (0 until frames).maxOf { maxOf(abs(wav.left(it)), abs(wav.right(it))) }
 
     @Test
     fun oneSideLeavesTheOtherSilent() {
@@ -57,19 +70,19 @@ class ToneWavTest {
 
     @Test
     fun theToneFadesInAndOut() {
-        val wav = toneWav(1000f, 0f, 1, TonePlayer.BOTH)
+        val wav = toneWav(1000f, -20f, 1, TonePlayer.BOTH)
         assertEquals(0, wav.left(0))
         assertEquals(0, wav.left(frames - 1))
         // Within the first 5 ms the fade has let through a tenth of the level at most.
-        assertTrue((0 until TONE_FADE_FRAMES / 10).all { abs(wav.left(it)) <= 3277 })
+        assertTrue((0 until TONE_FADE_FRAMES / 10).all { abs(wav.left(it)) <= 328 })
         // Past the fade the tone is at its level.
-        assertTrue((TONE_FADE_FRAMES until TONE_FADE_FRAMES + 100).maxOf { abs(wav.left(it)) } > 32000)
+        assertTrue((TONE_FADE_FRAMES until TONE_FADE_FRAMES + 100).maxOf { abs(wav.left(it)) } > 3200)
     }
 
     @Test
     fun theFrequencyIsTheOneAsked() {
         // 441 Hz at 44100 Hz is 100 frames a cycle: one upward zero crossing each 100 frames, away from the fades.
-        val wav = toneWav(441f, 0f, 1, TonePlayer.BOTH)
+        val wav = toneWav(441f, -20f, 1, TonePlayer.BOTH)
         val crossings = (10000 until 20000).count { wav.left(it - 1) < 0 && wav.left(it) >= 0 }
         assertEquals(100, crossings)
     }

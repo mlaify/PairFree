@@ -10,17 +10,24 @@ import kotlin.math.sin
 internal const val TONE_RATE = 44100
 internal const val TONE_FADE_FRAMES = 2205
 
+/**
+ * The loudest a tone is made, in dB below full scale. The tests play at the top system volume, where a tone near full scale
+ * could hurt; theirs are quieter than this (the seal check's loudest is -24 dB), so the limit only catches a wrong table.
+ */
+internal const val TONE_MAX_DB = -20f
+
 /** The size of the header [toneWav] puts before the samples. */
 internal const val WAV_HEADER_BYTES = 44
 
 /**
- * A steady tone as a WAV file in memory, which AVAudioPlayer plays: [hz] at [levelDb] below full scale for [seconds], 16-bit
+ * A steady tone as a WAV file in memory, which AVAudioPlayer plays: [hz] at [levelDb] below full scale ([TONE_MAX_DB] at the loudest) for [seconds], 16-bit
  * stereo, with the other channel silent when [side] is [TonePlayer.LEFT] or [TonePlayer.RIGHT]. The samples are the ones the
  * Linux and Windows players make.
  */
 internal fun toneWav(hz: Float, levelDb: Float, seconds: Int, side: Int): ByteArray {
     val frames = TONE_RATE * seconds
-    val amplitude = 10.0.pow(levelDb / 20.0)
+    // A level that is not a number would get past min(): it plays as the limit too.
+    val amplitude = 10.0.pow((if (levelDb <= TONE_MAX_DB) levelDb else TONE_MAX_DB) / 20.0)
     val fade = min(TONE_FADE_FRAMES, frames / 2)
     val data = frames * 4
     val out = ByteArray(WAV_HEADER_BYTES + data)

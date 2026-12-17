@@ -15,6 +15,7 @@ import kotlinx.cinterop.ptr
 import kotlinx.cinterop.sizeOf
 import kotlinx.cinterop.value
 import platform.AudioToolbox.kAudioHardwareServiceDeviceProperty_VirtualMainVolume
+import platform.CoreAudio.AudioObjectAddPropertyListenerBlock
 import platform.CoreAudio.AudioObjectGetPropertyData
 import platform.CoreAudio.AudioObjectGetPropertyDataSize
 import platform.CoreAudio.AudioObjectHasProperty
@@ -30,6 +31,7 @@ import platform.CoreAudio.kAudioObjectPropertyScopeGlobal
 import platform.CoreAudio.kAudioObjectSystemObject
 import platform.CoreAudio.kAudioObjectUnknown
 import platform.darwin.UInt32Var
+import platform.darwin.dispatch_get_main_queue
 import platform.posix.getpid
 
 /**
@@ -77,21 +79,68 @@ internal object MacSystemVolume {
     }
 
     /** Whether a program other than this one sends sound out, or null where macOS does not list them. */
-    private fun othersPlaying(): Boolean? = memScoped {
+    private fun othersPlaying(): Boolean? {
+        val processes = processes() ?: return null
+        val mine = getpid()
+        return processes.any { process ->
+            readUInt(process, PROCESS_RUNNING_OUTPUT, kAudioObjectPropertyScopeGlobal)?.let { it != 0u } == true &&
+                readInt(process, PROCESS_PID) != mine
+        }
+    }
+
+    /** The programs that use sound, as CoreAudio's objects, or null where macOS does not list them (before 14.2). */
+    private fun processes(): List<AudioObjectID>? = memScoped {
         val list = address(PROCESS_LIST, kAudioObjectPropertyScopeGlobal)
         if (!AudioObjectHasProperty(kAudioObjectSystemObject.convert(), list.ptr)) return null
         val size = alloc<UInt32Var>()
         if (AudioObjectGetPropertyDataSize(kAudioObjectSystemObject.convert(), list.ptr, 0u, null, size.ptr) != 0) return null
         val count = size.value.toInt() / sizeOf<UIntVar>().toInt()
-        if (count == 0) return false
+        if (count == 0) return emptyList()
         val ids = allocArray<UIntVar>(count)
         if (AudioObjectGetPropertyData(kAudioObjectSystemObject.convert(), list.ptr, 0u, null, size.ptr, ids) != 0) return null
-        val mine = getpid()
-        (0 until size.value.toInt() / sizeOf<UIntVar>().toInt()).any { i ->
-            val process = ids[i]
-            readUInt(process, PROCESS_RUNNING_OUTPUT, kAudioObjectPropertyScopeGlobal)?.let { it != 0u } == true &&
-                readInt(process, PROCESS_PID) != mine
+        List(size.value.toInt() / sizeOf<UIntVar>().toInt()) { ids[it] }
+    }
+
+    /** What to run when another program starts to play during a test; the main thread's. */
+    private var onOtherSound: (() -> Unit)? = null
+
+    /** The programs whose playing is listened for already, and whether the list of programs is. */
+    private val watched = mutableSetOf<AudioObjectID>()
+    private var watchingList = false
+
+    /**
+     * During a test the volume is at the top, where a notification or a video would be far too loud: [onOtherSound] runs once,
+     * on the main thread, as soon as another program starts to play, and null ends the watch. Call it on the main thread.
+     * False where macOS cannot say which program plays (before 14.2), so nothing watches.
+     *
+     * CoreAudio's listeners stay for good once added (a block cannot be handed back to remove it from Kotlin); they do nothing
+     * while no test runs.
+     */
+    fun watchOtherSound(onOtherSound: (() -> Unit)?): Boolean {
+        this.onOtherSound = onOtherSound
+        if (onOtherSound == null) return true
+        if (processes() == null) return false
+        if (!watchingList) {
+            watchingList = true
+            listen(kAudioObjectSystemObject.convert(), PROCESS_LIST) { checkOtherSound() }
         }
+        checkOtherSound()
+        return true
+    }
+
+    /** Listens to the programs that are new, then says so if one of the others plays. On the main thread. */
+    private fun checkOtherSound() {
+        if (onOtherSound == null) return
+        val now = processes() ?: return
+        watched.retainAll(now.toSet())
+        for (process in now) if (watched.add(process)) listen(process, PROCESS_RUNNING_OUTPUT) { checkOtherSound() }
+        if (othersPlaying() == true) onOtherSound?.also { onOtherSound = null }?.invoke()
+    }
+
+    private fun listen(id: AudioObjectID, selector: UInt, changed: () -> Unit) = memScoped {
+        val at = address(selector, kAudioObjectPropertyScopeGlobal)
+        AudioObjectAddPropertyListenerBlock(id, at.ptr, dispatch_get_main_queue()) { _, _ -> changed() }
+        Unit
     }
 
     private fun defaultOutput(): AudioObjectID? =
