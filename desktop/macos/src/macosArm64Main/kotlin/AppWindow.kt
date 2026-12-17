@@ -2,6 +2,7 @@
 
 package io.github.omegadestroyer.pairfree.macos
 
+import io.github.omegadestroyer.pairfree.shell.CloseAction
 import io.github.omegadestroyer.pairfree.ui.DesktopApp
 import io.github.omegadestroyer.pairfree.ui.Host
 import io.github.omegadestroyer.pairfree.ui.Key
@@ -13,6 +14,7 @@ import platform.AppKit.NSAppearanceNameAqua
 import platform.AppKit.NSAppearanceNameDarkAqua
 import platform.AppKit.NSApplication
 import platform.AppKit.NSApplicationActivationPolicy
+import platform.AppKit.NSApplicationDelegateProtocol
 import platform.AppKit.NSBackingStoreBuffered
 import platform.AppKit.NSColor
 import platform.AppKit.NSColorSpace
@@ -47,6 +49,8 @@ private object State {
     var window: NSWindow? = null
     var view: PairFreeView? = null
     var delegate: WindowDelegate? = null
+    var appDelegate: AppDelegate? = null
+    var statusItem: MacStatusItem? = null
 }
 
 /** 1 while a redraw is waiting on the main queue; shared by every thread that asks for one. */
@@ -58,6 +62,7 @@ internal fun invalidate() {
     dispatch_async(dispatch_get_main_queue()) {
         redrawScheduled.value = 0
         State.view?.needsDisplay = true
+        State.statusItem?.update()
     }
 }
 
@@ -190,10 +195,27 @@ private class PairFreeView(frame: CValue<NSRect>) : NSView(frame) {
     }
 }
 
-/** Ends PairFree when its window closes: there is no menu bar item yet to bring a hidden window back from. */
+/**
+ * The close button hides the window to the menu bar item, as the Linux tray does, unless the settings say to close the app
+ * (Settings > when the window is closed). The window then comes back from the menu bar item or the Dock icon.
+ */
 private class WindowDelegate : NSObject(), NSWindowDelegateProtocol {
-    override fun windowWillClose(notification: NSNotification) {
-        NSApplication.sharedApplication.terminate(null)
+    override fun windowShouldClose(sender: NSWindow): Boolean {
+        val toMenuBar = State.app?.settings?.closeAction != CloseAction.EXIT && State.statusItem != null
+        if (!toMenuBar) {
+            NSApplication.sharedApplication.terminate(null)
+            return false
+        }
+        sender.orderOut(null)
+        return false
+    }
+}
+
+/** Clicking the Dock icon while the window is hidden brings it back. */
+private class AppDelegate : NSObject(), NSApplicationDelegateProtocol {
+    override fun applicationShouldHandleReopen(sender: NSApplication, hasVisibleWindows: Boolean): Boolean {
+        if (!hasVisibleWindows) showMainWindow()
+        return true
     }
 }
 
@@ -240,7 +262,12 @@ fun runAppWindow(settingsPath: String, create: (Host, invalidate: () -> Unit) ->
     State.delegate = delegate
 
     val host = MacHost(settingsPath)
-    State.app = create(host) { invalidate() }
+    val app = create(host) { invalidate() }
+    State.app = app
+    State.statusItem = MacStatusItem(itemsProvider = { app.trayItems() }, tipProvider = { app.trayTip() })
+    val appDelegate = AppDelegate()
+    application.delegate = appDelegate
+    State.appDelegate = appDelegate
 
     window.makeKeyAndOrderFront(null)
     window.makeFirstResponder(view)
