@@ -37,6 +37,11 @@ import io.github.omegadestroyer.pairfree.shell.DesktopStrings
 import io.github.omegadestroyer.pairfree.shell.SystemTones
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** What the system says about its colours: its accent colour (opaque ARGB) and whether it is in dark mode. */
 data class SystemColors(val accent: Int, val night: Boolean)
@@ -234,6 +239,10 @@ class DesktopApp(
     private var controlsSide = Side.LEFT
     private var reportCopied = false
     private val rowState = RowState()
+
+    /** Whether the open channel has stayed silent, and the timer that redraws once it may have. */
+    private val silenceWatch = SilenceWatch()
+    private val timers = CoroutineScope(Dispatchers.Default + SupervisorJob())
     private val rowCallbacks = RowCallbacks(
         change = { change -> act { changeSetting(change) } },
         confirm = { title, body, confirm, onConfirm ->
@@ -514,6 +523,13 @@ class DesktopApp(
 
     private fun content(theme: Theme, wide: Boolean): Widget {
         val s = strings
+        // A channel that has just opened: one more frame once the wait is over, so silent earbuds are said to be (SilenceWatch).
+        silenceWatch.follow(connection.status.value as? LinkStatus.Connected)?.let { wait ->
+            timers.launch {
+                delay(wait)
+                invalidate()
+            }
+        }
         if (tab == Tab.SETTINGS) return settingsScreen(theme)
         val current = device
         if (current == null) {
@@ -538,7 +554,10 @@ class DesktopApp(
         if (status !is LinkStatus.Connected && status !is LinkStatus.Reconnecting) return Label(s.text("connecting"), theme.heading)
         page?.let { return it.build(state) }
         return when (tab) {
-            Tab.HOME -> HomeScreen(::act, current, state, status is LinkStatus.Connected, s, theme).build(wide, rows(SettingTab.HOME, theme))
+            Tab.HOME -> {
+                val silent = silenceWatch.silent(nothingRead = state.values.isEmpty() && connection.settings.value.isEmpty() && connection.extra.value == null)
+                HomeScreen(::act, current, state, status is LinkStatus.Connected, s, theme, silent).build(wide, rows(SettingTab.HOME, theme))
+            }
             Tab.SOUND -> Column(listOf(SoundScreen(equalizer.state.value, eqActions, eqBand, eqMessage, s, theme, soundCallbacks, hearingOpener(current), eqAboutQ).build()) + rows(SettingTab.SOUND, theme), 16f)
             Tab.CONTROLS -> ControlsTab(
                 current, state, (connection.extra.value as? SoundcoreState)?.let(SoundcoreTouch::of), rows(SettingTab.CONTROLS, theme), controlsSide, rowState, s, theme,
