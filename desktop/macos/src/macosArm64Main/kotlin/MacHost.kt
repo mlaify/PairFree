@@ -39,7 +39,7 @@ internal class MacHost(override val settingsPath: String) : Host {
         board.setString(text, NSPasteboardTypeString)
     }
 
-    override val tones: TonePlayer = SilentTonePlayer { runOnMain(it) }
+    override val tones: TonePlayer = MacTonePlayer(scope) { runOnMain(it) }
 
     override fun background(work: () -> Unit) {
         scope.launch { work() }
@@ -55,20 +55,4 @@ internal class MacHost(override val settingsPath: String) : Host {
     override fun fetchLatestRelease(): ReleaseInfo? = null
 
     override fun installUpdate(release: ReleaseInfo): String? = "PairFree for macOS cannot update itself yet"
-}
-
-/**
- * STUB: macOS plays no tones yet (the hearing tests, the fit tone and the seal check need them; AVAudioEngine later). It says it
- * cannot set the volume, so the tests whose levels matter do not start, and a tone that does not loop ends at once.
- */
-private class SilentTonePlayer(private val onUi: (() -> Unit) -> Unit) : TonePlayer {
-    override fun play(hz: Float, levelDb: Float, seconds: Int, side: Int, loop: Boolean, onEnd: () -> Unit) {
-        if (!loop) onUi(onEnd)
-    }
-
-    override fun stop() = Unit
-
-    override val canSetLevel: Boolean get() = false
-
-    override val musicActive: Boolean get() = false
 }

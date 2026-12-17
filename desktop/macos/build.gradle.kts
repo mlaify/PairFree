@@ -30,6 +30,11 @@ kotlin {
                 implementation(project(":ui"))
             }
         }
+        commonTest {
+            dependencies {
+                implementation(kotlin("test"))
+            }
+        }
     }
 }
 
