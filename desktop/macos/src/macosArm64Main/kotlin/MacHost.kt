@@ -25,11 +25,9 @@ internal class MacHost(override val settingsPath: String) : Host {
 
     override fun exit() = runOnMain { NSApplication.sharedApplication.terminate(null) }
 
-    // STUB: no file dialogs yet (NSOpenPanel/NSSavePanel), so importing and exporting EQ profiles does nothing on macOS.
-    override fun openTextFile(): String? = null
+    override fun openTextFile(): String? = MacFileDialogs.openText()
 
-    // STUB: see openTextFile.
-    override fun saveTextFile(name: String, text: String): Boolean = false
+    override fun saveTextFile(name: String, text: String): Boolean = MacFileDialogs.saveText(name, text)
 
     override fun openUrl(url: String) = runOnMain {
         NSURL.URLWithString(url)?.let { NSWorkspace.sharedWorkspace.openURL(it) }
