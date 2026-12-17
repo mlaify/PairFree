@@ -56,6 +56,7 @@
     <string name="desktop_tray_open">Open PairFree</string>
     <string name="desktop_tray_exit">Exit</string>
     <string name="desktop_tray_disconnect">Disconnect</string>
+    <string name="desktop_not_answering">The earbuds are connected but not answering. This can happen while they are also connected to another phone or computer. Disconnecting and reconnecting the earbuds usually fixes it.</string>
     <string name="desktop_tray_noise">Noise control</string>
     <string name="desktop_tray_sound">Sound profile</string>
     <string name="desktop_test_no_volume">PairFree cannot set this computer\'s volume, which the test needs. On Linux it uses the pactl command (PulseAudio or PipeWire) and one of paplay, pw-play or aplay.</string>

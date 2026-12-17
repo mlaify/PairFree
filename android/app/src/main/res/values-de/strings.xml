@@ -42,6 +42,7 @@
     <string name="desktop_tray_open">PairFree öffnen</string>
     <string name="desktop_tray_exit">Beenden</string>
     <string name="desktop_tray_disconnect">Trennen</string>
+    <string name="desktop_not_answering">Die Ohrhörer sind verbunden, antworten aber nicht. Das kann passieren, wenn sie gleichzeitig mit einem anderen Handy oder Computer verbunden sind. Meist hilft es, die Ohrhörer zu trennen und neu zu verbinden.</string>
     <string name="desktop_tray_noise">Geräuschsteuerung</string>
     <string name="desktop_tray_sound">Klangprofil</string>
     <string name="desktop_fit_quiet">Beende vor dem Start jeden anderen Ton auf diesem Computer (Musik, Video, Anruf): Er macht den Test unbrauchbar.</string>

@@ -19,6 +19,8 @@ internal class HomeScreen(
     private val live: Boolean,
     private val s: DesktopStrings,
     private val theme: Theme,
+    /** The channel is open but the earbuds have reported nothing for a while ([SilenceWatch]): say so instead of "Reading". */
+    private val silent: Boolean = false,
 ) {
     private val model = modelOf(device, state)
     private val form = model?.form ?: Form.EARBUDS
@@ -40,7 +42,8 @@ internal class HomeScreen(
         } else {
             Column(left + right, 16f)
         }
-        return Column(listOf(header, body) + listOfNotNull(if (battery == null && noise == null) Label(s.text("reading"), color = theme.secondaryText) else null), 16f)
+        val waiting = if (battery == null && noise == null) Label(s.text(if (silent) "desktop_not_answering" else "reading"), color = theme.secondaryText) else null
+        return Column(listOf(header, body) + listOfNotNull(waiting), 16f)
     }
 
     private fun header(): Widget {
