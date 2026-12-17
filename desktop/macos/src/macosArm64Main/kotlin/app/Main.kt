@@ -31,6 +31,7 @@ import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
 import platform.posix.getenv
+import kotlin.time.TimeSource
 
 /**
  * The folder settings live in: ~/Library/Application Support/PairFree, or the folder PAIRFREE_SETTINGS_DIR names (a test run
@@ -44,6 +45,17 @@ private fun settingsFolder(): String {
     return "$support/PairFree"
 }
 
+/**
+ * With PAIRFREE_LOG=1 the connection's log (the channel opening, every frame sent and every packet understood) and what the
+ * screen is told goes to the terminal, stamped with seconds since the start; otherwise nothing is printed.
+ */
+private val linkLog: ((String) -> Unit)? = if (getenv("PAIRFREE_LOG")?.toKString() == "1") {
+    val start = TimeSource.Monotonic.markNow();
+    { line: String -> println("${(start.elapsedNow().inWholeMilliseconds / 1000.0).toString().padEnd(7, '0')}  $line") }
+} else {
+    null
+}
+
 /** PairFree for macOS: the shared screens in an AppKit window, over IOBluetooth. Mirrors desktop/app's Linux Main.kt. */
 fun main(@Suppress("UNUSED_PARAMETER") args: Array<String>) {
     val folder = settingsFolder()
@@ -55,7 +67,7 @@ fun main(@Suppress("UNUSED_PARAMETER") args: Array<String>) {
         // safe. The main thread runs AppKit's run loop, which IOBluetooth delivers its events on.
         val scope = CoroutineScope(newSingleThreadContext("pairfree") + SupervisorJob())
         val transport = MacTransport()
-        val connection = EarbudsConnection(scope, transport, MacTransport.platform)
+        val connection = EarbudsConnection(scope, transport, MacTransport.platform, log = linkLog)
         io.github.omegadestroyer.pairfree.brands.WmKeys.store = settings
         val equalizer = Equalizer(settings, scope, { frames -> connection.sendEq(frames) }, { DesktopStrings(settings.language).text("eq_imported_name") })
         val opener = EqOpener(connection, equalizer, scope)
@@ -65,6 +77,7 @@ fun main(@Suppress("UNUSED_PARAMETER") args: Array<String>) {
                 // The equalizer opens for the connected earbuds as Android's screens open it, and a new channel gets the curve this computer last set.
                 val device = (status as? LinkStatus.Connected)?.device
                 if (device != null) opener.open(device, modelOf(device, state))
+                linkLog?.invoke("screen: ${status::class.simpleName}, ${state.values.size} value(s); redraw asked")
                 invalidate()
             }
         }
