@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "PairFreeDesktop"
 include(":protocol", ":core", ":shell", ":ui", ":windows", ":linux", ":app", ":spike")
+// The macOS module builds on a Mac only: Kotlin/Native needs Xcode for it.
+if (System.getProperty("os.name").startsWith("Mac")) include(":macos")

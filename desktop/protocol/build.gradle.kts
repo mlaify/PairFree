@@ -13,6 +13,8 @@ kotlin {
     explicitApi()
     mingwX64()
     linuxX64()
+    // macOS (desktop/macos) is built on a Mac only: Kotlin/Native needs Xcode for it.
+    if (System.getProperty("os.name").startsWith("Mac")) macosArm64()
 
     sourceSets {
         commonMain {
