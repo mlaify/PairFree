@@ -45,6 +45,9 @@
     <string name="desktop_minimize_title">Küçült düğmesi</string>
     <string name="desktop_minimize_tray">Sistem tepsisine küçült</string>
     <string name="desktop_minimize_taskbar">Görev çubuğuna küçült</string>
+    <string name="desktop_close_tray_mac">Menü çubuğuna küçült</string>
+    <string name="desktop_minimize_tray_mac">Menü çubuğuna küçült</string>
+    <string name="desktop_minimize_taskbar_mac">Dock\'a küçült</string>
     <string name="desktop_start_minimized">Simge durumunda başlat</string>
     <string name="desktop_on_off">%1$s: %2$s</string>
     <string name="desktop_settings_file">Ayarlar dosyası: %1$s</string>

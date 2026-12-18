@@ -48,6 +48,9 @@
     <string name="desktop_minimize_title">最小化ボタン</string>
     <string name="desktop_minimize_tray">トレイに格納</string>
     <string name="desktop_minimize_taskbar">タスクバーに最小化</string>
+    <string name="desktop_close_tray_mac">メニューバーに最小化</string>
+    <string name="desktop_minimize_tray_mac">メニューバーに格納</string>
+    <string name="desktop_minimize_taskbar_mac">Dockに最小化</string>
     <string name="desktop_start_minimized">最小化して起動</string>
     <string name="desktop_on_off">%1$s：%2$s</string>
     <string name="desktop_settings_file">設定ファイル：%1$s</string>

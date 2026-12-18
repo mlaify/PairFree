@@ -45,6 +45,9 @@
     <string name="desktop_minimize_title">Кнопка сворачивания</string>
     <string name="desktop_minimize_tray">В трей</string>
     <string name="desktop_minimize_taskbar">На панель задач</string>
+    <string name="desktop_close_tray_mac">Сворачивать в строку меню</string>
+    <string name="desktop_minimize_tray_mac">В строку меню</string>
+    <string name="desktop_minimize_taskbar_mac">В Dock</string>
     <string name="desktop_start_minimized">Запускать свёрнутым</string>
     <string name="desktop_on_off">%1$s: %2$s</string>
     <string name="desktop_settings_file">Файл настроек: %1$s</string>

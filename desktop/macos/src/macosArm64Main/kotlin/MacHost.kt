@@ -48,6 +48,8 @@ internal class MacHost(override val settingsPath: String) : Host {
     override fun runOnUi(work: () -> Unit) = runOnMain(work)
 
     // STUB: there is no macOS release to update to yet, so the update check is neither offered nor run.
+    override val menuBarWording: Boolean get() = true
+
     override val canInstallUpdates: Boolean get() = false
 
     override val canCheckUpdates: Boolean get() = false

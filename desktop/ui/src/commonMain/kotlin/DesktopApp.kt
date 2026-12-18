@@ -85,6 +85,9 @@ interface Host {
     /** True when this copy has a key to check a downloaded update with, so it may install one. */
     val canInstallUpdates: Boolean
 
+    /** True where a hidden window waits behind a menu bar item and a minimised one in the Dock (macOS), so the settings say so instead of tray and taskbar. */
+    val menuBarWording: Boolean get() = false
+
     /** False where this system's version cannot ask for the latest release yet, so the first run does not offer it. */
     val canCheckUpdates: Boolean get() = true
 
@@ -638,7 +641,9 @@ class DesktopApp(
         val languageNames = tags.map { s.text("language_" + it.replace('-', '_')) }
         val currentTag = settings.language?.let { DesktopStrings.resolve(it) }
         val looks = BUILT_IN_LOOKS
-        val closeChoices = listOf(CloseAction.TRAY to "desktop_close_tray", CloseAction.EXIT to "desktop_close_exit")
+        // macOS has a menu bar and a Dock where the others have a tray and a taskbar.
+        fun placed(key: String) = if (host.menuBarWording) "${key}_mac" else key
+        val closeChoices = listOf(CloseAction.TRAY to placed("desktop_close_tray"), CloseAction.EXIT to "desktop_close_exit")
         fun toggle(key: String, titleKey: String, on: Boolean, set: (Boolean) -> Unit) =
             Button(s.text("desktop_on_off", s.text(titleKey), s.text(if (on) "on" else "off")), key, primary = on) { set(!on); invalidate() }
         return Column(
@@ -671,7 +676,7 @@ class DesktopApp(
                                 invalidate()
                             },
                             label(s.text("desktop_minimize_title")),
-                            segmented("minimize", listOf(s.text("desktop_minimize_tray"), s.text("desktop_minimize_taskbar")), if (settings.minimizeToTray) 0 else 1, primary = false, perRow = 2) {
+                            segmented("minimize", listOf(s.text(placed("desktop_minimize_tray")), s.text(placed("desktop_minimize_taskbar"))), if (settings.minimizeToTray) 0 else 1, primary = false, perRow = 2) {
                                 settings.minimizeToTray = it == 0
                                 invalidate()
                             },

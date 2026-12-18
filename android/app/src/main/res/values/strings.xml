@@ -49,6 +49,9 @@
     <string name="desktop_minimize_title">Minimise button</string>
     <string name="desktop_minimize_tray">To the tray</string>
     <string name="desktop_minimize_taskbar">To the taskbar</string>
+    <string name="desktop_close_tray_mac">Minimise to the menu bar</string>
+    <string name="desktop_minimize_tray_mac">To the menu bar</string>
+    <string name="desktop_minimize_taskbar_mac">To the Dock</string>
     <string name="desktop_start_minimized">Start minimised</string>
     <string name="desktop_on_off">%1$s: %2$s</string>
     <string name="desktop_settings_file">Settings file: %1$s</string>
