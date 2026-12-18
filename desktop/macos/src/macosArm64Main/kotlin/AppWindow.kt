@@ -22,6 +22,7 @@ import platform.AppKit.NSEvent
 import platform.AppKit.NSGraphicsContext
 import platform.AppKit.NSMenu
 import platform.AppKit.NSMenuItem
+import platform.AppKit.NSScreen
 import platform.AppKit.NSTrackingActiveInKeyWindow
 import platform.AppKit.NSTrackingArea
 import platform.AppKit.NSTrackingInVisibleRect
@@ -74,6 +75,28 @@ internal fun invalidate() {
 /** Runs [block] on the main thread, where AppKit and IOBluetooth are used. */
 internal fun runOnMain(block: () -> Unit) {
     dispatch_async(dispatch_get_main_queue()) { block() }
+}
+
+private fun NSScreen.visibleArea(): Frame = visibleFrame.useContents { Frame(origin.x, origin.y, size.width, size.height) }
+
+/** The main screen's height, which the saved bounds count down from; null with no display attached. */
+private fun mainScreenHeight(): Double? = (NSScreen.screens.firstOrNull() as? NSScreen)?.frame?.useContents { size.height }
+
+/** Remembers where the window is, unless it is hidden or in the Dock. */
+private fun saveBounds() {
+    val window = State.window ?: return
+    val settings = State.app?.settings ?: return
+    if (!window.visible || window.miniaturized) return
+    val height = mainScreenHeight() ?: return
+    val bounds = boundsToSave(window.frame.useContents { Frame(origin.x, origin.y, size.width, size.height) }, height)
+    if (settings.windowBounds != bounds) settings.windowBounds = bounds
+}
+
+/** Puts the window where the user last left it, when that place is still on a display. */
+private fun restoreBounds(window: NSWindow, saved: List<Int>?) {
+    val height = mainScreenHeight() ?: return
+    val frame = frameToRestore(saved, height, NSScreen.screens.mapNotNull { (it as? NSScreen)?.visibleArea() }) ?: return
+    window.setFrame(NSMakeRect(frame.x, frame.y, frame.width, frame.height), display = false)
 }
 
 /** Brings the window to the front, from the main thread. */
@@ -206,6 +229,7 @@ private class PairFreeView(frame: CValue<NSRect>) : NSView(frame) {
  */
 private class WindowDelegate : NSObject(), NSWindowDelegateProtocol {
     override fun windowShouldClose(sender: NSWindow): Boolean {
+        saveBounds()
         val toMenuBar = State.app?.settings?.closeAction != CloseAction.EXIT && State.statusItem != null
         if (!toMenuBar) {
             NSApplication.sharedApplication.terminate(null)
@@ -224,7 +248,10 @@ private class AppDelegate : NSObject(), NSApplicationDelegateProtocol {
     }
 
     /** A hearing test still open turned the volume up: put it back, as Linux does when its window loop ends. */
-    override fun applicationWillTerminate(notification: NSNotification) = MacSystemVolume.end()
+    override fun applicationWillTerminate(notification: NSNotification) {
+        saveBounds()
+        MacSystemVolume.end()
+    }
 }
 
 /** The menu bar's application menu, which macOS shows for every program: here only Quit (Cmd-Q) and Hide (Cmd-H). */
@@ -282,9 +309,17 @@ fun runAppWindow(settingsPath: String, create: (Host, invalidate: () -> Unit) ->
         if (State.app?.animating == true && State.window?.visible == true) State.view?.needsDisplay = true
     }
 
-    window.makeKeyAndOrderFront(null)
+    restoreBounds(window, app.settings.windowBounds)
     window.makeFirstResponder(view)
-    application.activateIgnoringOtherApps(true)
+    when {
+        !app.settings.startMinimized -> {
+            window.makeKeyAndOrderFront(null)
+            application.activateIgnoringOtherApps(true)
+        }
+        // Started minimised: the window waits behind the menu bar item, or in the Dock when the setting says so (or there is no item).
+        app.settings.minimizeToTray && State.statusItem != null -> Unit
+        else -> window.miniaturize(null)
+    }
     State.app?.started()
     application.run()
 }
