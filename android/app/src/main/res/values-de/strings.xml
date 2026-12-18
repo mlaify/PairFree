@@ -35,6 +35,9 @@
     <string name="desktop_minimize_title">Minimieren-Button</string>
     <string name="desktop_minimize_tray">In den Infobereich</string>
     <string name="desktop_minimize_taskbar">In die Taskleiste</string>
+    <string name="desktop_close_tray_mac">In die Menüleiste minimieren</string>
+    <string name="desktop_minimize_tray_mac">In die Menüleiste</string>
+    <string name="desktop_minimize_taskbar_mac">Ins Dock</string>
     <string name="desktop_start_minimized">Minimiert starten</string>
     <string name="desktop_on_off">%1$s: %2$s</string>
     <string name="desktop_settings_file">Einstellungsdatei: %1$s</string>

@@ -1232,6 +1232,9 @@
     <string name="desktop_minimize_title">دکمه کوچک کردن</string>
     <string name="desktop_minimize_tray">به سینی سیستم</string>
     <string name="desktop_minimize_taskbar">به نوار وظیفه</string>
+    <string name="desktop_close_tray_mac">کوچک شدن به نوار منو</string>
+    <string name="desktop_minimize_tray_mac">به نوار منو</string>
+    <string name="desktop_minimize_taskbar_mac">به Dock</string>
     <string name="desktop_start_minimized">شروع به صورت کوچک‌شده</string>
     <string name="desktop_on_off">%1$s: %2$s</string>
     <string name="desktop_settings_file">فایل تنظیمات: %1$s</string>

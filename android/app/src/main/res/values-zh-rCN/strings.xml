@@ -48,6 +48,9 @@
     <string name="desktop_minimize_title">最小化按钮</string>
     <string name="desktop_minimize_tray">到托盘</string>
     <string name="desktop_minimize_taskbar">到任务栏</string>
+    <string name="desktop_close_tray_mac">最小化到菜单栏</string>
+    <string name="desktop_minimize_tray_mac">到菜单栏</string>
+    <string name="desktop_minimize_taskbar_mac">到程序坞</string>
     <string name="desktop_start_minimized">启动时最小化</string>
     <string name="desktop_on_off">%1$s：%2$s</string>
     <string name="desktop_settings_file">设置文件：%1$s</string>

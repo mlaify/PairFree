@@ -48,6 +48,9 @@
     <string name="desktop_minimize_title">Bouton de réduction</string>
     <string name="desktop_minimize_tray">Dans la zone de notification</string>
     <string name="desktop_minimize_taskbar">Dans la barre des tâches</string>
+    <string name="desktop_close_tray_mac">Réduire dans la barre des menus</string>
+    <string name="desktop_minimize_tray_mac">Dans la barre des menus</string>
+    <string name="desktop_minimize_taskbar_mac">Dans le Dock</string>
     <string name="desktop_start_minimized">Démarrer réduit</string>
     <string name="desktop_on_off">%1$s : %2$s</string>
     <string name="desktop_settings_file">Fichier de paramètres : %1$s</string>
