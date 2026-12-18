@@ -47,14 +47,19 @@ internal class MacHost(override val settingsPath: String) : Host {
 
     override fun runOnUi(work: () -> Unit) = runOnMain(work)
 
-    // STUB: there is no macOS release to update to yet, so the update check is neither offered nor run.
     override val menuBarWording: Boolean get() = true
 
-    override val canInstallUpdates: Boolean get() = false
+    override val currentVersion: String get() = MAC_VERSION
 
-    override val canCheckUpdates: Boolean get() = false
+    override val canInstallUpdates: Boolean get() = MacSelfUpdate.hasKey
 
-    override fun fetchLatestRelease(): ReleaseInfo? = null
+    override fun fetchLatestRelease(): ReleaseInfo? = MacSelfUpdate.fetchLatestRelease()
 
-    override fun installUpdate(release: ReleaseInfo): String? = "${io.github.omegadestroyer.pairfree.shell.Brand.NAME} for macOS cannot update itself yet"
+    /** Installs [release], then starts the new app and ends this one. */
+    override fun installUpdate(release: ReleaseInfo): String? {
+        MacSelfUpdate.install(release)?.let { return it }
+        if (!MacSelfUpdate.startLater()) return "the update is installed: start ${io.github.omegadestroyer.pairfree.shell.Brand.NAME} again"
+        exit()
+        return null
+    }
 }

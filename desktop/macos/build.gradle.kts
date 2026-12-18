@@ -44,13 +44,19 @@ kotlin {
 val appVersion: String = Regex("""APP_VERSION = "([^"]+)"""")
     .find(rootProject.file("shell/src/commonMain/kotlin/AppVersion.kt").readText())
     ?.groupValues?.get(1) ?: error("APP_VERSION not found in shell/src/commonMain/kotlin/AppVersion.kt")
+// The Mac app's own count on top of that version (MacVersion.kt): the bundle's version is the two together, as a release's tag is.
+val macRevision: String = Regex("""MAC_REVISION = (\d+)""")
+    .find(file("src/macosArm64Main/kotlin/MacVersion.kt").readText())
+    ?.groupValues?.get(1) ?: error("MAC_REVISION not found in src/macosArm64Main/kotlin/MacVersion.kt")
 val appBundle = layout.buildDirectory.dir("PearPair.app")
 val bundleParts = layout.buildDirectory.dir("bundle")
 
 val macAppInfoPlist = tasks.register("macAppInfoPlist") {
     val version = appVersion
+    val build = "$appVersion.$macRevision"
     val target = bundleParts.map { it.file("Info.plist") }
     inputs.property("version", version)
+    inputs.property("build", build)
     outputs.file(target)
     doLast {
         target.get().asFile.apply { parentFile.mkdirs() }.writeText(
@@ -72,7 +78,7 @@ val macAppInfoPlist = tasks.register("macAppInfoPlist") {
                 <key>CFBundleShortVersionString</key>
                 <string>$version</string>
                 <key>CFBundleVersion</key>
-                <string>$version</string>
+                <string>$build</string>
                 <key>CFBundleIconFile</key>
                 <string>PairFree</string>
                 <key>LSMinimumSystemVersion</key>

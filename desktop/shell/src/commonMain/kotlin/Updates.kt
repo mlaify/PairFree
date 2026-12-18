@@ -38,7 +38,13 @@ object Updates {
         parseLatest(text) { programName(extension) }
 
     /** Reads GitHub's answer for the latest release, or null when it is not one. [assetName] names the program file for a version. */
-    fun parseLatest(text: String, assetName: (String) -> String): ReleaseInfo? {
+    fun parseLatest(text: String, assetName: (String) -> String): ReleaseInfo? = parseLatest(text, false, assetName)
+
+    /**
+     * The same, and with [ownCount] a tag may be `x.y.z.n`: the Mac app's releases count their own on top of the shared version.
+     * Without it only `x.y.z` is a release, as on Windows and Linux.
+     */
+    fun parseLatest(text: String, ownCount: Boolean, assetName: (String) -> String): ReleaseInfo? {
         val root = try {
             json.parseToJsonElement(text) as? JsonObject
         } catch (_: Exception) {
@@ -46,7 +52,7 @@ object Updates {
         } ?: return null
         val tag = (root["tag_name"] as? JsonPrimitive)?.content ?: return null
         val version = tag.removePrefix("v")
-        if (!Regex("\\d+\\.\\d+\\.\\d+").matches(version)) return null
+        if (!Regex(if (ownCount) "\\d+\\.\\d+\\.\\d+(\\.\\d+)?" else "\\d+\\.\\d+\\.\\d+").matches(version)) return null
         val page = (root["html_url"] as? JsonPrimitive)?.content ?: "https://github.com/${Brand.REPOSITORY}/releases/latest"
         val assets = (root["assets"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
         fun urlOf(name: String) = assets.firstOrNull { (it["name"] as? JsonPrimitive)?.content == name }?.let { (it["browser_download_url"] as? JsonPrimitive)?.content }
