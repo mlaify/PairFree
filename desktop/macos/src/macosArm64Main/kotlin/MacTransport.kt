@@ -18,6 +18,7 @@ import kotlinx.cinterop.pointed
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.value
 import kotlinx.io.IOException
+import platform.IOBluetooth.IOBluetoothHostController
 import platform.Foundation.NSHost
 import platform.Foundation.NSProcessInfo
 import platform.posix.localtime
@@ -30,8 +31,14 @@ import platform.posix.time_tVar
  * brands that need it (JBL, QCY, some Sennheiser) do not connect.
  */
 class MacTransport : Transport {
-    // Not read from the system yet; with Bluetooth off, opening a channel fails with "not connected to this Mac".
-    override val isOn: Boolean get() = true
+    /**
+     * Whether the Mac's Bluetooth is switched on, as [devices] last read it on the main queue (IOBluetooth is used nowhere else);
+     * true until the first reading, so that a start with Bluetooth on does not wait for one.
+     */
+    @kotlin.concurrent.Volatile
+    private var powered = true
+
+    override val isOn: Boolean get() = powered
 
     override fun notPermitted(failure: Throwable): Boolean = false
 
@@ -69,7 +76,10 @@ class MacTransport : Transport {
     override fun serial(address: String, uuid: String, log: (String) -> Unit): ControlLink = MacRfcommLink(address, uuid, log)
 
     /** The paired earbuds macOS knows, by the services it read from them when they last connected. */
-    suspend fun devices(): List<Paired> = onMain { pairedRecords() }.mapNotNull(MacDeviceRecord::toPaired).sortedBy { it.name }
+    suspend fun devices(): List<Paired> = onMain {
+        powered = bluetoothPowered(IOBluetoothHostController.defaultController()?.powerState?.toInt())
+        pairedRecords()
+    }.mapNotNull(MacDeviceRecord::toPaired).sortedBy { it.name }
 
     override fun gatt(target: LeTarget, spec: GattSpec, log: (String) -> Unit): GattChannel =
         throw IOException("this PairFree build cannot open Bluetooth LE services on macOS yet")
@@ -100,5 +110,12 @@ class MacTransport : Transport {
         )
     }
 }
+
+/**
+ * Whether Bluetooth is on, from the controller's power state (kBluetoothHCIPowerStateON is 1, OFF 0, and 2 says the Mac has no
+ * usable controller). A Mac that gives no controller object at all (null) is taken as on: opening a channel then says what is
+ * wrong, which is better than telling the user to switch on something that may be on.
+ */
+internal fun bluetoothPowered(powerState: Int?): Boolean = powerState == null || powerState == 1
 
 internal class MacLeTarget(override val address: String) : LeTarget
