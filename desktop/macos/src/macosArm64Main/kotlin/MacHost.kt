@@ -56,5 +56,5 @@ internal class MacHost(override val settingsPath: String) : Host {
 
     override fun fetchLatestRelease(): ReleaseInfo? = null
 
-    override fun installUpdate(release: ReleaseInfo): String? = "PairFree for macOS cannot update itself yet"
+    override fun installUpdate(release: ReleaseInfo): String? = "${io.github.omegadestroyer.pairfree.shell.Brand.NAME} for macOS cannot update itself yet"
 }

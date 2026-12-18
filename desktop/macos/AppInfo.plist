@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>io.github.omegadestroyer.pairfree</string>
+    <string>io.github.mlaify.pearpair</string>
     <key>CFBundleName</key>
-    <string>PairFree</string>
+    <string>PearPair</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>PairFree reads and changes the settings of your earbuds over Bluetooth.</string>
+    <string>PearPair reads and changes the settings of your earbuds over Bluetooth.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
 </dict>

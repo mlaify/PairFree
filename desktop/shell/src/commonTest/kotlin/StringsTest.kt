@@ -8,7 +8,7 @@ class StringsTest {
     @Test
     fun englishHasTheMainTextsAndTheDesktopWordingWins() {
         val en = DesktopStrings("en")
-        assertEquals("PairFree", en.text("app_name"))
+        assertEquals("PearPair", en.text("app_name"))
         assertEquals("Language", en.text("app_language_title"))
         assertEquals("Same as the computer", en.text("app_language_system"))
     }
@@ -38,7 +38,7 @@ class StringsTest {
     @Test
     fun aTranslationFallsBackToEnglishForWhatItLacks() {
         val fa = DesktopStrings("fa")
-        assertEquals("PairFree", fa.text("app_name"))
+        assertEquals("PearPair", fa.text("app_name"))
         assertTrue(fa.text("app_language_title") != "app_language_title")
     }
 }

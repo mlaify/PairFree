@@ -27,6 +27,7 @@ import io.github.omegadestroyer.pairfree.protocol.SettingGroup
 import io.github.omegadestroyer.pairfree.protocol.SettingTab
 import io.github.omegadestroyer.pairfree.shell.SettingWords
 import io.github.omegadestroyer.pairfree.shell.APP_VERSION
+import io.github.omegadestroyer.pairfree.shell.Brand
 import io.github.omegadestroyer.pairfree.shell.ReleaseInfo
 import io.github.omegadestroyer.pairfree.shell.Updates
 import io.github.omegadestroyer.pairfree.shell.BUILT_IN_LOOKS
@@ -510,7 +511,7 @@ class DesktopApp(
             Button(s.text(t.titleKey), "tab_${t.name}", primary = t == tab, enabled = current != null || t == Tab.SETTINGS) { tab = t; scroll = 0f; invalidate() } as Widget
         }
         return Column(
-            listOf(Label("PairFree", theme.title), Spacer(8f), Column(cards, 8f), Spacer(8f), Column(tabs, 6f), Spacer(8f), Label("v$APP_VERSION", theme.labelFont, theme.label)) +
+            listOf(Label(Brand.NAME, theme.title), Spacer(8f), Column(cards, 8f), Spacer(8f), Column(tabs, 6f), Spacer(8f), Label("v$APP_VERSION", theme.labelFont, theme.label)) +
                 (if (update is UpdateState.Available) listOf<Widget>(Button(s.text("desktop_update_sidebar"), "sidebar_update", primary = true) { tab = Tab.SETTINGS; scroll = 0f; invalidate() }) else emptyList()),
             6f,
         ).also {
@@ -686,6 +687,7 @@ class DesktopApp(
                     ),
                 ),
                 updatesPanel(theme),
+                Label(s.text("desktop_fork_note", Brand.NAME, Brand.UPSTREAM_NAME, Brand.UPSTREAM_AUTHOR), theme.small, theme.secondaryText),
                 Label(s.text("desktop_settings_file", host.settingsPath), theme.small, theme.secondaryText),
             ),
             16f,
@@ -697,7 +699,7 @@ class DesktopApp(
         val now = kotlin.time.Clock.System.now().toString()
         val date = now.take(16).replace('T', ' ') + " UTC"
         val d = (connection.status.value as? LinkStatus.Connected)?.device
-        val info = ReportInfo(d, APP_VERSION, date, "https://github.com/Omega-Destroyer/PairFree/issues", connection.platform)
+        val info = ReportInfo(d, APP_VERSION, date, Brand.ISSUES_URL, connection.platform)
         return connection.driver?.report(info) ?: SoundpeatsDriver.plainReport(info, connection.lastReplies, connection.state.value)
     }
 
@@ -735,7 +737,7 @@ class DesktopApp(
 
     /** The tray icon's tooltip: the earbuds and their batteries. */
     fun trayTip(): String {
-        val d = device ?: return "PairFree"
+        val d = device ?: return Brand.NAME
         return listOfNotNull(d.name, batteryLine(connection.state.value)).joinToString(" · ")
     }
 

@@ -26,18 +26,18 @@ internal class MacStatusItem(
     private val tipProvider: () -> String,
 ) {
     private val item: NSStatusItem = NSStatusBar.systemStatusBar.statusItemWithLength(NSVariableStatusItemLength)
-    private val menu = NSMenu(title = "PairFree")
+    private val menu = NSMenu(title = io.github.omegadestroyer.pairfree.shell.Brand.NAME)
     private val handler = Handler()
 
     init {
         val button = item.button
-        val image = NSImage.imageWithSystemSymbolName("earbuds", accessibilityDescription = "PairFree")
+        val image = NSImage.imageWithSystemSymbolName("earbuds", accessibilityDescription = io.github.omegadestroyer.pairfree.shell.Brand.NAME)
         if (image != null) {
             // A template image takes the menu bar's own colour, light or dark.
             image.template = true
             button?.image = image
         } else {
-            button?.title = "PairFree"
+            button?.title = io.github.omegadestroyer.pairfree.shell.Brand.NAME
         }
         menu.autoenablesItems = false
         menu.delegate = handler

@@ -24,14 +24,14 @@ class DesktopStrings(tag: String?) {
     /** The text of [key], with `%s`, `%d` and `%1$s`-style places filled from [args] in order. */
     fun text(key: String, vararg args: Any?): String {
         val raw = chain.firstNotNullOfOrNull { it.strings[key] } ?: return key
-        return format(raw, args)
+        return format(Brand.named(raw), args)
     }
 
     /** The text of a plural: [key] in the form [count] takes. Every built-in language here has `one` and `other`. */
     fun plural(key: String, count: Int, vararg args: Any?): String {
         val forms = chain.firstNotNullOfOrNull { it.plurals[key] } ?: return key
         val raw = (if (count == 1) forms["one"] else null) ?: forms["other"] ?: forms.values.firstOrNull() ?: return key
-        return format(raw, if (args.isEmpty()) arrayOf<Any?>(count) else args)
+        return format(Brand.named(raw), if (args.isEmpty()) arrayOf<Any?>(count) else args)
     }
 
     /**

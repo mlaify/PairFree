@@ -73,7 +73,7 @@ internal class LinuxTray(
     private val itemsProvider: () -> List<TrayItem>,
     private val tipProvider: () -> String,
 ) {
-    private val busName = "org.kde.StatusNotifierItem.PairFree-${platform.posix.getpid()}"
+    private val busName = "org.kde.StatusNotifierItem.${io.github.omegadestroyer.pairfree.shell.Brand.NAME}-${platform.posix.getpid()}"
     private var ownerId: UInt = 0u
     private var connection: CPointer<GDBusConnection>? = null
     private var itemReg: UInt = 0u
@@ -197,8 +197,8 @@ internal class LinuxTray(
 
     internal fun handleItemGetProperty(name: String): CPointer<GVariant>? = when (name) {
         "Category" -> g_variant_new_string("ApplicationStatus")
-        "Id" -> g_variant_new_string("PairFree")
-        "Title" -> g_variant_new_string("PairFree")
+        "Id" -> g_variant_new_string(io.github.omegadestroyer.pairfree.shell.Brand.NAME)
+        "Title" -> g_variant_new_string(io.github.omegadestroyer.pairfree.shell.Brand.NAME)
         "Status" -> g_variant_new_string("Active")
         "IconName" -> g_variant_new_string("audio-headphones")
         "ItemIsMenu" -> g_variant_new_boolean(0)
@@ -214,7 +214,7 @@ internal class LinuxTray(
         val items = allocArray<CPointerVar<GVariant>>(4)
         items[0] = g_variant_new_string("audio-headphones")
         items[1] = pixmaps!!
-        items[2] = g_variant_new_string("PairFree")
+        items[2] = g_variant_new_string(io.github.omegadestroyer.pairfree.shell.Brand.NAME)
         items[3] = g_variant_new_string(tip)
         g_variant_new_tuple(items, 4u)
     }

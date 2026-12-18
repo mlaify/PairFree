@@ -2,6 +2,7 @@
 
 package io.github.omegadestroyer.pairfree.linux
 
+import io.github.omegadestroyer.pairfree.shell.Brand
 import io.github.omegadestroyer.pairfree.shell.ReleaseInfo
 import io.github.omegadestroyer.pairfree.shell.UpdateKey
 import io.github.omegadestroyer.pairfree.shell.Updates
@@ -65,8 +66,8 @@ internal object SelfUpdate {
 
         val folder = temporaryFolder() ?: return "could not create a temporary folder"
         try {
-            val archive = Path(folder, "PairFree.tar.gz")
-            val signature = Path(folder, "PairFree.tar.gz.sig")
+            val archive = Path(folder, "${Brand.NAME}.tar.gz")
+            val signature = Path(folder, "${Brand.NAME}.tar.gz.sig")
             if (!download(programUrl, archive)) return "download failed"
             if (!download(signatureUrl, signature)) return "signature download failed"
             val bytes = readBytes(signature)
@@ -181,13 +182,13 @@ internal object SelfUpdate {
 
     /** Unpacks `PairFree-<version>/PairFree` only, refusing a tarball with any other layout. */
     internal fun extract(archive: Path, folder: Path, version: String): Path? {
-        val root = "PairFree-$version"
+        val root = "${Brand.NAME}-$version"
         val listing = capture(listOf("tar", "-tzf", archive.toString())) ?: return null
         val names = listing.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
         if (names.isEmpty() || names.any { it != root && !it.startsWith("$root/") }) return null
-        if ("$root/PairFree" !in names) return null
-        if (capture(listOf("tar", "-xzf", archive.toString(), "-C", folder.toString(), "$root/PairFree")) == null) return null
-        return Path(folder, root, "PairFree").takeIf { SystemFileSystem.exists(it) }
+        if ("$root/${Brand.NAME}" !in names) return null
+        if (capture(listOf("tar", "-xzf", archive.toString(), "-C", folder.toString(), "$root/${Brand.NAME}")) == null) return null
+        return Path(folder, root, Brand.NAME).takeIf { SystemFileSystem.exists(it) }
     }
 
     private fun temporaryFolder(): Path? = memScoped {

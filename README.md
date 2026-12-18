@@ -1,3 +1,12 @@
+# PearPair
+
+PearPair is a fork of [PairFree](https://github.com/Omega-Destroyer/PairFree) by Omega-Destroyer. It adds a macOS app (Apple Silicon) to
+PairFree's desktop apps and follows PairFree's releases; the Windows and Linux builds made from this repository are called PearPair too. It is
+not PairFree and is not endorsed by its author: report PearPair's problems [here](https://github.com/mlaify/PearPair/issues), not upstream.
+Like PairFree it is licensed under the GPL-3.0. Everything below this line is PairFree's own README, kept as upstream writes it.
+
+---
+
 # PairFree: open-source app for earbuds and headphones, on Android, Windows and Linux
 
 PairFree is a free, open-source app that controls wireless earbuds and headphones of many brands from one place, on **Android, Windows and Linux**. It

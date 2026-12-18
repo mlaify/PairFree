@@ -14,6 +14,7 @@ import io.github.omegadestroyer.pairfree.eq.Equalizer
 import io.github.omegadestroyer.pairfree.macos.MacTransport
 import io.github.omegadestroyer.pairfree.macos.macSystemColors
 import io.github.omegadestroyer.pairfree.macos.runAppWindow
+import io.github.omegadestroyer.pairfree.shell.Brand
 import io.github.omegadestroyer.pairfree.shell.DesktopSettings
 import io.github.omegadestroyer.pairfree.shell.DesktopStrings
 import io.github.omegadestroyer.pairfree.ui.DesktopApp
@@ -26,7 +27,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
+import kotlinx.io.buffered
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readString
+import kotlinx.io.writeString
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
@@ -42,7 +47,23 @@ private fun settingsFolder(): String {
     val support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true).firstOrNull() as? String
         ?: getenv("HOME")?.toKString()?.let { "$it/Library/Application Support" }
         ?: "."
-    return "$support/PairFree"
+    return "$support/${Brand.NAME}"
+}
+
+/**
+ * The first start under this name copies the settings an earlier build kept as PairFree (the folder beside this one), so the
+ * window's place, the look and the equalizer's texts carry over. The old file is left where it is.
+ */
+private fun bringOldSettings(folder: String, settingsPath: Path) {
+    if (SystemFileSystem.exists(settingsPath)) return
+    val old = Path(folder.substringBeforeLast('/'), Brand.UPSTREAM_NAME, "${Brand.UPSTREAM_NAME}.toml")
+    if (folder.substringAfterLast('/') != Brand.NAME || !SystemFileSystem.exists(old)) return
+    try {
+        val text = SystemFileSystem.source(old).buffered().use { it.readString() }
+        SystemFileSystem.sink(settingsPath).buffered().use { it.writeString(text) }
+    } catch (_: Exception) {
+        // Without the old settings the app starts as new.
+    }
 }
 
 /**
@@ -61,6 +82,7 @@ fun main(@Suppress("UNUSED_PARAMETER") args: Array<String>) {
     val folder = settingsFolder()
     platform.posix.mkdir(folder, 0x1C0.convert() /* 0700 */)
     val settingsPath = Path(folder, DesktopSettings.FILE_NAME)
+    bringOldSettings(folder, settingsPath)
     val settings = DesktopSettings(settingsPath)
     runAppWindow(settingsPath.toString()) { host, invalidate ->
         // One thread for the connection, as on Android where it is the main thread's: EarbudsConnection and Equalizer are not thread

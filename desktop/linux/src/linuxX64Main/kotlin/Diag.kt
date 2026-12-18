@@ -52,7 +52,7 @@ private fun describe(): String? {
     val transport = LinuxTransport()
     println("adapter powered: ${transport.isOn}")
     val devices = transport.devices()
-    if (devices.isEmpty()) println("no paired earbuds PairFree supports")
+    if (devices.isEmpty()) println("no paired earbuds ${io.github.omegadestroyer.pairfree.shell.Brand.NAME} supports")
     for (device in devices) {
         println("${device.address}  ${device.name}  brand=${device.brand}  service=${device.service ?: "SPP"}")
     }
