@@ -38,6 +38,7 @@ import platform.Foundation.NSNotification
 import platform.Foundation.NSMakeRect
 import platform.Foundation.NSRect
 import platform.Foundation.NSSelectorFromString
+import platform.Foundation.NSTimer
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
@@ -51,7 +52,11 @@ private object State {
     var delegate: WindowDelegate? = null
     var appDelegate: AppDelegate? = null
     var statusItem: MacStatusItem? = null
+    var frameTimer: NSTimer? = null
 }
+
+/** How often a page that animates is drawn again, as on Windows. */
+private const val FRAME_SECONDS = 0.05
 
 /** 1 while a redraw is waiting on the main queue; shared by every thread that asks for one. */
 private val redrawScheduled = AtomicInt(0)
@@ -271,6 +276,11 @@ fun runAppWindow(settingsPath: String, create: (Host, invalidate: () -> Unit) ->
     val appDelegate = AppDelegate()
     application.delegate = appDelegate
     State.appDelegate = appDelegate
+
+    // A page that moves by itself (the fit test) is drawn again on a timer; nothing is drawn while the window is hidden.
+    State.frameTimer = NSTimer.scheduledTimerWithTimeInterval(FRAME_SECONDS, repeats = true) {
+        if (State.app?.animating == true && State.window?.visible == true) State.view?.needsDisplay = true
+    }
 
     window.makeKeyAndOrderFront(null)
     window.makeFirstResponder(view)
