@@ -224,6 +224,22 @@ private class PairFreeView(frame: CValue<NSRect>) : NSView(frame) {
 }
 
 /**
+ * The window. Its minimise button hides it to the menu bar item when the settings say so (Settings > when the window is
+ * minimised), as the Windows tray does; otherwise it goes to the Dock as any window does.
+ */
+private class PairFreeWindow(contentRect: CValue<NSRect>, styleMask: ULong) :
+    NSWindow(contentRect, styleMask, NSBackingStoreBuffered, false) {
+    override fun miniaturize(sender: Any?) {
+        if (State.app?.settings?.minimizeToTray == true && State.statusItem != null) {
+            saveBounds()
+            orderOut(null)
+        } else {
+            super.miniaturize(sender)
+        }
+    }
+}
+
+/**
  * The close button hides the window to the menu bar item, as the Linux tray does, unless the settings say to close the app
  * (Settings > when the window is closed). The window then comes back from the menu bar item or the Dock icon.
  */
@@ -277,11 +293,9 @@ fun runAppWindow(settingsPath: String, create: (Host, invalidate: () -> Unit) ->
     application.setActivationPolicy(NSApplicationActivationPolicy.NSApplicationActivationPolicyRegular)
     application.mainMenu = mainMenu()
 
-    val window = NSWindow(
-        contentRect = NSMakeRect(0.0, 0.0, 840.0, 720.0),
-        styleMask = NSWindowStyleMaskTitled or NSWindowStyleMaskClosable or NSWindowStyleMaskMiniaturizable or NSWindowStyleMaskResizable,
-        backing = NSBackingStoreBuffered,
-        defer = false,
+    val window = PairFreeWindow(
+        NSMakeRect(0.0, 0.0, 840.0, 720.0),
+        NSWindowStyleMaskTitled or NSWindowStyleMaskClosable or NSWindowStyleMaskMiniaturizable or NSWindowStyleMaskResizable,
     )
     window.title = "PairFree"
     window.releasedWhenClosed = false
