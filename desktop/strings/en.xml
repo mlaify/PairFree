@@ -27,4 +27,5 @@
     <string name="setting_connection_mode_note">Game mode lowers the delay of the sound; LDAC raises its quality where the computer supports it. The computer still picks the codec when the earbuds connect.</string>
     <string name="setting_ca_codec_note">Language and codec changes require both earbuds. A codec preference changes what the earbuds offer; the computer chooses the active codec. Changing it may reconnect the earbuds.</string>
     <string name="setting_sh_fit_note">Wear both earbuds and start. PairFree plays a steady low tone from the computer while the earbuds measure for about 25 seconds; keep the volume at a comfortable medium level and stay quiet.</string>
+    <string name="desktop_fork_note">%1$s is a fork of %2$s by %3$s.</string>
 </resources>

@@ -113,11 +113,11 @@ class DesktopSettings(private val path: Path, private val header: String = DEFAU
     }
 
     companion object {
-        const val FILE_NAME = "PairFree.toml"
+        const val FILE_NAME = "${Brand.NAME}.toml"
 
-        const val DEFAULT_HEADER = "PairFree's settings. You may edit this file while PairFree is closed; PairFree writes it whole, so comments are not kept.\n" +
+        const val DEFAULT_HEADER = "${Brand.NAME}'s settings. You may edit this file while ${Brand.NAME} is closed; ${Brand.NAME} writes it whole, so comments are not kept.\n" +
             "[app]: language (a tag such as en or pt-BR, or system), look (studio, studio-light, sketchbook, system),\n" +
             "close (tray, exit; asked the first time), minimize_to_tray (true: the minimise button goes to the tray, false: to the taskbar), start_minimized, check_for_updates.\n" +
-            "[store]: texts PairFree keeps for its equalizer; delete a line to forget it."
+            "[store]: texts ${Brand.NAME} keeps for its equalizer; delete a line to forget it."
     }
 }

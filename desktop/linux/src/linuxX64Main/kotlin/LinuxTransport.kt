@@ -94,7 +94,7 @@ class LinuxTransport : Transport {
         LinuxGatt(target.address, spec, log)
 
     override fun envelopeGatt(target: LeTarget, service: String, log: (String) -> Unit): ControlLink =
-        throw IOException("this PairFree build cannot open Bluetooth LE services read one characteristic at a time")
+        throw IOException("this ${io.github.omegadestroyer.pairfree.shell.Brand.NAME} build cannot open Bluetooth LE services read one characteristic at a time")
 
     override fun appleChannel(address: String, log: (String) -> Unit): ControlLink =
         throw IOException("AirPods are not supported on Linux")

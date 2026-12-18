@@ -29,12 +29,12 @@ import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.io.files.Path
 import platform.posix.getenv
 
-/** The folder settings live in: XDG_CONFIG_HOME/pairfree or ~/.config/pairfree. */
+/** The folder settings live in: XDG_CONFIG_HOME/pearpair or ~/.config/pearpair. */
 private fun settingsFolder(): String {
     val home = getenv("XDG_CONFIG_HOME")?.toKString()?.takeIf(String::isNotBlank)
         ?: getenv("HOME")?.toKString()?.takeIf(String::isNotBlank)?.let { "$it/.config" }
         ?: "."
-    return "$home/pairfree"
+    return "$home/${io.github.omegadestroyer.pairfree.shell.Brand.NAME.lowercase()}"
 }
 
 fun main(args: Array<String>) {

@@ -44,7 +44,7 @@ kotlin {
 val appVersion: String = Regex("""APP_VERSION = "([^"]+)"""")
     .find(rootProject.file("shell/src/commonMain/kotlin/AppVersion.kt").readText())
     ?.groupValues?.get(1) ?: error("APP_VERSION not found in shell/src/commonMain/kotlin/AppVersion.kt")
-val appBundle = layout.buildDirectory.dir("PairFree.app")
+val appBundle = layout.buildDirectory.dir("PearPair.app")
 val bundleParts = layout.buildDirectory.dir("bundle")
 
 val macAppInfoPlist = tasks.register("macAppInfoPlist") {
@@ -60,13 +60,13 @@ val macAppInfoPlist = tasks.register("macAppInfoPlist") {
             <plist version="1.0">
             <dict>
                 <key>CFBundleIdentifier</key>
-                <string>io.github.omegadestroyer.pairfree</string>
+                <string>io.github.mlaify.pearpair</string>
                 <key>CFBundleName</key>
-                <string>PairFree</string>
+                <string>PearPair</string>
                 <key>CFBundleDisplayName</key>
-                <string>PairFree</string>
+                <string>PearPair</string>
                 <key>CFBundleExecutable</key>
-                <string>PairFree</string>
+                <string>PearPair</string>
                 <key>CFBundlePackageType</key>
                 <string>APPL</string>
                 <key>CFBundleShortVersionString</key>
@@ -80,7 +80,7 @@ val macAppInfoPlist = tasks.register("macAppInfoPlist") {
                 <key>NSHighResolutionCapable</key>
                 <true/>
                 <key>NSBluetoothAlwaysUsageDescription</key>
-                <string>PairFree reads and changes the settings of your earbuds over Bluetooth.</string>
+                <string>PearPair reads and changes the settings of your earbuds over Bluetooth.</string>
             </dict>
             </plist>
             """.trimIndent() + "\n",
@@ -104,7 +104,7 @@ val macAppAssemble = tasks.register<Sync>("macAppAssemble") {
     into(appBundle)
     from(link.map { it.outputFile.get() }) {
         include("PairFree.kexe")
-        rename { "PairFree" }
+        rename { "PearPair" }
         into("Contents/MacOS")
     }
     from(bundleParts.map { it.file("Info.plist") }) { into("Contents") }
@@ -113,7 +113,7 @@ val macAppAssemble = tasks.register<Sync>("macAppAssemble") {
 
 tasks.register<Exec>("macApp") {
     group = "build"
-    description = "Builds build/PairFree.app and signs it ad hoc."
+    description = "Builds build/PearPair.app and signs it ad hoc."
     dependsOn(macAppAssemble)
     val bundle = appBundle.map { it.asFile.absolutePath }
     commandLine("codesign", "--force", "--sign", "-", bundle.get())

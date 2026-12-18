@@ -2,6 +2,7 @@
 
 package io.github.omegadestroyer.pairfree.macos
 
+import io.github.omegadestroyer.pairfree.shell.Brand
 import io.github.omegadestroyer.pairfree.shell.CloseAction
 import io.github.omegadestroyer.pairfree.ui.DesktopApp
 import io.github.omegadestroyer.pairfree.ui.Host
@@ -275,10 +276,10 @@ private fun mainMenu(): NSMenu {
     val bar = NSMenu()
     val appItem = NSMenuItem()
     bar.addItem(appItem)
-    val appMenu = NSMenu(title = "PairFree")
-    appMenu.addItemWithTitle("Hide PairFree", NSSelectorFromString("hide:"), "h")
+    val appMenu = NSMenu(title = Brand.NAME)
+    appMenu.addItemWithTitle("Hide ${Brand.NAME}", NSSelectorFromString("hide:"), "h")
     appMenu.addItem(NSMenuItem.separatorItem())
-    appMenu.addItemWithTitle("Quit PairFree", NSSelectorFromString("terminate:"), "q")
+    appMenu.addItemWithTitle("Quit ${Brand.NAME}", NSSelectorFromString("terminate:"), "q")
     appItem.submenu = appMenu
     return bar
 }
@@ -297,7 +298,7 @@ fun runAppWindow(settingsPath: String, create: (Host, invalidate: () -> Unit) ->
         NSMakeRect(0.0, 0.0, 840.0, 720.0),
         NSWindowStyleMaskTitled or NSWindowStyleMaskClosable or NSWindowStyleMaskMiniaturizable or NSWindowStyleMaskResizable,
     )
-    window.title = "PairFree"
+    window.title = Brand.NAME
     window.releasedWhenClosed = false
     window.minSize = platform.Foundation.NSMakeSize(520.0, 420.0)
     window.center()

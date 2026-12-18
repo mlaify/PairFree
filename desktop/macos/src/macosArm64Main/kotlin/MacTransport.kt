@@ -82,10 +82,10 @@ class MacTransport : Transport {
     }.mapNotNull(MacDeviceRecord::toPaired).sortedBy { it.name }
 
     override fun gatt(target: LeTarget, spec: GattSpec, log: (String) -> Unit): GattChannel =
-        throw IOException("this PairFree build cannot open Bluetooth LE services on macOS yet")
+        throw IOException("this ${io.github.omegadestroyer.pairfree.shell.Brand.NAME} build cannot open Bluetooth LE services on macOS yet")
 
     override fun envelopeGatt(target: LeTarget, service: String, log: (String) -> Unit): ControlLink =
-        throw IOException("this PairFree build cannot open Bluetooth LE services on macOS yet")
+        throw IOException("this ${io.github.omegadestroyer.pairfree.shell.Brand.NAME} build cannot open Bluetooth LE services on macOS yet")
 
     override fun appleChannel(address: String, log: (String) -> Unit): ControlLink =
         throw IOException("macOS itself talks to AirPods")

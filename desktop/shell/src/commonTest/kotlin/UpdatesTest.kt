@@ -10,8 +10,8 @@ class UpdatesTest {
     private val release = """
         {"tag_name":"v0.15.0","html_url":"https://github.com/Omega-Destroyer/PairFree/releases/tag/v0.15.0","name":"x","assets":[
           {"name":"PairFree-0.15.0.apk","browser_download_url":"https://example/apk"},
-          {"name":"PairFree.exe","browser_download_url":"https://example/exe"},
-          {"name":"PairFree.exe.sig","browser_download_url":"https://example/sig"}]}
+          {"name":"PearPair.exe","browser_download_url":"https://example/exe"},
+          {"name":"PearPair.exe.sig","browser_download_url":"https://example/sig"}]}
     """.trimIndent()
 
     @Test
@@ -27,8 +27,8 @@ class UpdatesTest {
     fun linuxReleaseFindsTheTarballAndItsSignature() {
         val release = Updates.parseLatest(
             """{"tag_name":"v0.24.0","assets":[
-              {"name":"PairFree-0.24.0-linux-x86_64.tar.gz","browser_download_url":"https://example/tar"},
-              {"name":"PairFree-0.24.0-linux-x86_64.tar.gz.sig","browser_download_url":"https://example/sig"}]}"""
+              {"name":"PearPair-0.24.0-linux-x86_64.tar.gz","browser_download_url":"https://example/tar"},
+              {"name":"PearPair-0.24.0-linux-x86_64.tar.gz.sig","browser_download_url":"https://example/sig"}]}"""
         ) { Updates.linuxProgramName(it) }!!
         assertEquals("https://example/tar", release.programUrl)
         assertEquals("https://example/sig", release.signatureUrl)

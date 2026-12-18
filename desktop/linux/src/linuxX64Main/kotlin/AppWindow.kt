@@ -140,7 +140,7 @@ private val onActivate = staticCFunction { gapp: CPointer<GtkApplication>?, _: C
     // Keep the application alive when the window is hidden to the tray. Here and not before the application runs: a second
     // start only passes its activation to this process and must then end, which a hold of its own would prevent.
     g_application_hold(gapp.reinterpret())
-    gtk_window_set_title(window.reinterpret(), "PairFree")
+    gtk_window_set_title(window.reinterpret(), io.github.omegadestroyer.pairfree.shell.Brand.NAME)
     gtk_window_set_icon_name(window.reinterpret(), "audio-headphones")
     gtk_window_set_default_size(window.reinterpret(), 840, 720)
 
@@ -248,7 +248,7 @@ private fun onCloseRequest(window: CPointer<GtkWidget>?) {
 fun runAppWindow(settings: DesktopSettings, settingsPath: String, create: (Host, invalidate: () -> Unit) -> DesktopApp) {
     State.settings = settings
     State.settingsPath = settingsPath
-    val gtkApp = gtk_application_new("io.github.omegadestroyer.PairFree", G_APPLICATION_FLAGS_NONE) ?: return
+    val gtkApp = gtk_application_new(io.github.omegadestroyer.pairfree.shell.Brand.LINUX_APP_ID, G_APPLICATION_FLAGS_NONE) ?: return
     State.gtkApp = gtkApp
     pendingCreate = create
     connect(gtkApp, "activate", onActivate)

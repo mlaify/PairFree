@@ -71,7 +71,7 @@ internal object SelfUpdate {
         val close = http<(COpaquePointer?) -> Int>("WinHttpCloseHandle")
         return memScoped {
             // The program's name and version only: the release API asks for an agent, and nothing else about the user goes with it.
-            val session = open("PairFree".wcstr.ptr, 4u /* automatic proxy */, null, null, 0u) ?: return@memScoped null
+            val session = open(io.github.omegadestroyer.pairfree.shell.Brand.NAME.wcstr.ptr, 4u /* automatic proxy */, null, null, 0u) ?: return@memScoped null
             val connection = connect(session, host.wcstr.ptr, 443u, 0u)
             val request = connection?.let { openRequest(it, "GET".wcstr.ptr, path.wcstr.ptr, null, null, null, 0x00800000u /* secure */) }
             try {

@@ -171,7 +171,7 @@ private fun trayCall(action: UInt, tip: String? = null) = memScoped {
     data.uFlags = (NIF_MESSAGE or NIF_ICON or NIF_TIP).convert()
     data.uCallbackMessage = WM_TRAY
     data.hIcon = State.smallIcon
-    val text = (tip ?: "PairFree").take(127)
+    val text = (tip ?: io.github.omegadestroyer.pairfree.shell.Brand.NAME).take(127)
     for ((i, c) in text.withIndex()) data.szTip[i] = c.code.toUShort()
     data.szTip[text.length] = 0u
     Shell_NotifyIconW(action, data.ptr)
@@ -243,7 +243,7 @@ private fun onClose(window: HWND?) {
     val settings = State.settings
     var action = settings?.closeAction ?: CloseAction.EXIT
     if (settings != null && settings.closeAction == null) {
-        val answer = MessageBoxW(window, State.app?.closeQuestion ?: "", "PairFree", (MB_YESNOCANCEL or MB_ICONQUESTION).convert())
+        val answer = MessageBoxW(window, State.app?.closeQuestion ?: "", io.github.omegadestroyer.pairfree.shell.Brand.NAME, (MB_YESNOCANCEL or MB_ICONQUESTION).convert())
         when (answer) {
             IDYES -> { action = CloseAction.TRAY; settings?.closeAction = CloseAction.TRAY }
             IDNO -> { action = CloseAction.EXIT; settings?.closeAction = CloseAction.EXIT }
@@ -351,7 +351,7 @@ private fun windowProc(window: HWND?, message: UInt, w: WPARAM, l: LPARAM): LRES
  */
 fun runAppWindow(settings: DesktopSettings, settingsPath: String, create: (io.github.omegadestroyer.pairfree.ui.Host, invalidate: () -> Unit) -> DesktopApp) = memScoped {
     SetLastError(0u)
-    val mutex = CreateMutexW(null, 1, "Local\\PairFree-single-instance")
+    val mutex = CreateMutexW(null, 1, "Local\\${io.github.omegadestroyer.pairfree.shell.Brand.NAME}-single-instance")
     if (GetLastError() == ERROR_ALREADY_EXISTS.toUInt()) {
         val other = FindWindowW(CLASS_NAME, null)
         if (other != null) PostMessageW(other, WM_SHOW_APP, 0u, 0)
@@ -381,7 +381,7 @@ fun runAppWindow(settings: DesktopSettings, settingsPath: String, create: (io.gi
     // The size is the one the design gives (840 x 720 logical pixels) at this display's scale, or where the user last left the window.
     val saved = settings.windowBounds
     val (wx, wy, ww, wh) = saved ?: listOf(CW_USEDEFAULT, CW_USEDEFAULT, (840 * State.scale).toInt(), (720 * State.scale).toInt())
-    val window = CreateWindowExW(0u, name, "PairFree".wcstr.ptr, WS_OVERLAPPEDWINDOW.toUInt(), wx, wy, ww, wh, null, null, instance, null)
+    val window = CreateWindowExW(0u, name, io.github.omegadestroyer.pairfree.shell.Brand.NAME.wcstr.ptr, WS_OVERLAPPEDWINDOW.toUInt(), wx, wy, ww, wh, null, null, instance, null)
     State.window = window
     State.settings = settings
     SetTimer(window, 1u, 50u, null)
