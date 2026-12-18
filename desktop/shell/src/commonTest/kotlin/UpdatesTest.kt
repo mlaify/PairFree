@@ -15,6 +15,18 @@ class UpdatesTest {
     """.trimIndent()
 
     @Test
+    fun aFourthNumberInTheTagIsRead() {
+        val r = Updates.parseLatest("""{"tag_name":"v0.30.0.2","assets":[{"name":"a.zip","browser_download_url":"https://example/zip"}]}""", true) { "a.zip" }!!
+        assertEquals("0.30.0.2", r.version)
+        assertEquals("https://example/zip", r.programUrl)
+        assertTrue(Updates.isNewer("0.30.0.2", "0.30.0.1"))
+        assertTrue(Updates.isNewer("0.31.0.1", "0.30.0.9"))
+        assertNull(Updates.parseLatest("""{"tag_name":"v0.30.0.2.1"}""", true) { "a.zip" })
+        // Windows and Linux read x.y.z only, as before.
+        assertNull(Updates.parseLatest("""{"tag_name":"v0.30.0.2"}"""))
+    }
+
+    @Test
     fun theLatestReleaseIsReadWithItsProgramAndSignature() {
         val r = Updates.parseLatest(release)!!
         assertEquals("0.15.0", r.version)

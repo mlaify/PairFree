@@ -89,6 +89,9 @@ interface Host {
     /** True where a hidden window waits behind a menu bar item and a minimised one in the Dock (macOS), so the settings say so instead of tray and taskbar. */
     val menuBarWording: Boolean get() = false
 
+    /** This program's version as the update check compares it and the screens show it: the shared one, unless a system's releases count their own. */
+    val currentVersion: String get() = APP_VERSION
+
     /** False where this system's version cannot ask for the latest release yet, so the first run does not offer it. */
     val canCheckUpdates: Boolean get() = true
 
@@ -178,7 +181,7 @@ class DesktopApp(
             host.runOnUi {
                 update = when {
                     release == null -> UpdateState.Failed("GitHub")
-                    Updates.isNewer(release.version, APP_VERSION) -> UpdateState.Available(release)
+                    Updates.isNewer(release.version, host.currentVersion) -> UpdateState.Available(release)
                     else -> UpdateState.UpToDate
                 }
                 invalidate()
@@ -511,7 +514,7 @@ class DesktopApp(
             Button(s.text(t.titleKey), "tab_${t.name}", primary = t == tab, enabled = current != null || t == Tab.SETTINGS) { tab = t; scroll = 0f; invalidate() } as Widget
         }
         return Column(
-            listOf(Label(Brand.NAME, theme.title), Spacer(8f), Column(cards, 8f), Spacer(8f), Column(tabs, 6f), Spacer(8f), Label("v$APP_VERSION", theme.labelFont, theme.label)) +
+            listOf(Label(Brand.NAME, theme.title), Spacer(8f), Column(cards, 8f), Spacer(8f), Column(tabs, 6f), Spacer(8f), Label("v${host.currentVersion}", theme.labelFont, theme.label)) +
                 (if (update is UpdateState.Available) listOf<Widget>(Button(s.text("desktop_update_sidebar"), "sidebar_update", primary = true) { tab = Tab.SETTINGS; scroll = 0f; invalidate() }) else emptyList()),
             6f,
         ).also {
@@ -699,7 +702,7 @@ class DesktopApp(
         val now = kotlin.time.Clock.System.now().toString()
         val date = now.take(16).replace('T', ' ') + " UTC"
         val d = (connection.status.value as? LinkStatus.Connected)?.device
-        val info = ReportInfo(d, APP_VERSION, date, Brand.ISSUES_URL, connection.platform)
+        val info = ReportInfo(d, host.currentVersion, date, Brand.ISSUES_URL, connection.platform)
         return connection.driver?.report(info) ?: SoundpeatsDriver.plainReport(info, connection.lastReplies, connection.state.value)
     }
 
